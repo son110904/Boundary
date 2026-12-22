@@ -166,6 +166,87 @@ def update_rule(
     return JSONResponse({"message": "Đã cập nhật quy định"})
 
 
+@app.put("/api/change-username")
+def change_username(
+    new_username: str = Form(...),
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_session),
+):
+    new_username = new_username.strip().lower()
+    if not new_username or len(new_username) < 2:
+        return JSONResponse(
+            {"error": "Username phải có ít nhất 2 ký tự"},
+            status_code=status.HTTP_400_BAD_REQUEST,
+        )
+    if new_username == user.username:
+        return JSONResponse(
+            {"error": "Username mới trùng với username hiện tại"},
+            status_code=status.HTTP_400_BAD_REQUEST,
+        )
+    existing = db.exec(select(User).where(User.username == new_username)).first()
+    if existing:
+        return JSONResponse(
+            {"error": "Username này đã được sử dụng"},
+            status_code=status.HTTP_400_BAD_REQUEST,
+        )
+    old_username = user.username
+    user.username = new_username
+    rules = db.exec(select(Rule)).all()
+    for rule in rules:
+        if rule.created_by == old_username:
+            rule.created_by = new_username
+        if rule.updated_by == old_username:
+            rule.updated_by = new_username
+        if rule.vote_1_by == old_username:
+            rule.vote_1_by = new_username
+        if rule.vote_2_by == old_username:
+            rule.vote_2_by = new_username
+        if rule.feedback_by == old_username:
+            rule.feedback_by = new_username
+        db.add(rule)
+    db.add(user)
+    db.commit()
+    token = create_session_token(new_username)
+    resp = JSONResponse({"message": "Đã đổi username thành công"})
+    resp.set_cookie(
+        key=SESSION_COOKIE,
+        value=token,
+        max_age=60 * 60 * 24 * 30,
+        httponly=True,
+        samesite="lax",
+    )
+    return resp
+
+
+@app.put("/api/change-email")
+def change_email(
+    new_email: str = Form(...),
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_session),
+):
+    new_email = new_email.strip().lower()
+    if not new_email or "@" not in new_email:
+        return JSONResponse(
+            {"error": "Email không hợp lệ"},
+            status_code=status.HTTP_400_BAD_REQUEST,
+        )
+    if new_email == user.email:
+        return JSONResponse(
+            {"error": "Email mới trùng với email hiện tại"},
+            status_code=status.HTTP_400_BAD_REQUEST,
+        )
+    other = db.exec(select(User).where(User.email == new_email)).first()
+    if other and other.id != user.id:
+        return JSONResponse(
+            {"error": "Email này đã được sử dụng"},
+            status_code=status.HTTP_400_BAD_REQUEST,
+        )
+    user.email = new_email
+    db.add(user)
+    db.commit()
+    return JSONResponse({"message": "Đã cập nhật email thành công"})
+
+
 @app.put("/api/change-password")
 def change_password(
     current_password: str = Form(...),

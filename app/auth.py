@@ -21,8 +21,10 @@ def verify_password(plain: str, hashed: str) -> bool:
     return _bcrypt.checkpw(plain.encode(), hashed.encode())
 
 
-def authenticate_user(username: str, password: str, db: Session) -> User | None:
-    user = db.exec(select(User).where(User.username == username)).first()
+def authenticate_user(login: str, password: str, db: Session) -> User | None:
+    user = db.exec(select(User).where(User.username == login)).first()
+    if not user and "@" in login:
+        user = db.exec(select(User).where(User.email == login)).first()
     if not user or not verify_password(password, user.hashed_password):
         return None
     return user

@@ -7,8 +7,8 @@ from app.database import engine
 from app.models import Category, Rule, User
 
 USERS = [
-    {"username": "hongson", "password": "son123", "display_name": "Hồng Sơn"},
-    {"username": "haanh", "password": "haanh123", "display_name": "Hà Anh"},
+    {"username": "hongson", "password": "son123", "display_name": "Hồng Sơn", "email": "hongson@boundary.app"},
+    {"username": "haanh", "password": "haanh123", "display_name": "Hà Anh", "email": "haanh@boundary.app"},
 ]
 
 CATEGORIES = [
@@ -147,6 +147,7 @@ def seed_data():
         for u in USERS:
             user = User(
                 username=u["username"],
+                email=u["email"],
                 hashed_password=hash_password(u["password"]),
                 display_name=u["display_name"],
             )
