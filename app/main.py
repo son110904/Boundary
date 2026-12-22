@@ -86,6 +86,17 @@ def logout():
     return response
 
 
+@app.get("/account", response_class=HTMLResponse)
+def account_page(
+    request: Request,
+    user: User = Depends(get_current_user),
+):
+    return templates.TemplateResponse(
+        "account.html",
+        {"request": request, "user": user},
+    )
+
+
 @app.get("/home", response_class=HTMLResponse)
 def home(
     request: Request,

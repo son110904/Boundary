@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Boundary — Tài khoản</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+    tailwind.config = {
+        theme: {
+            extend: {
+                fontFamily: { sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'] },
+                colors: {
+                    warm: { 50: '#fdf8f6', 100: '#f9eeea', 200: '#f0d9d0', 400: '#c9705a', 500: '#b85a44', 600: '#a04a36', 700: '#7c3a2b' },
+                    surface: { 0: '#ffffff', 50: '#fafaf8', 100: '#f5f4f0', 200: '#eae8e3', 300: '#d5d2cb' }
+                }
+            }
+        }
+    }
+    </script>
+    <style>
+        ::selection { background: #f0d9d0; color: #7c3a2b; }
+        *:focus-visible { outline: 2px solid #c9705a; outline-offset: 2px; }
+        input::placeholder { color: #a1998f; }
+    </style>
+</head>
+<body class="min-h-screen bg-surface-50 text-gray-900 font-sans antialiased">
+
+    <header class="sticky top-0 z-30 bg-surface-0 border-b border-surface-200">
+        <div class="max-w-2xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
+            <a href="/home" class="flex items-center gap-2.5 hover:opacity-80 transition-opacity">
+                <svg width="24" height="24" viewBox="0 0 48 48" fill="none" class="text-warm-500">
+                    <path d="M24 42S6 30 6 18a9 9 0 0 1 18 0 9 9 0 0 1 18 0c0 12-18 24-18 24Z" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="#fdf8f6"/>
+                    <path d="M16 20v4M20 20v4M28 20v4M32 20v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+                <span class="text-base font-bold tracking-tight">Boundary</span>
+            </a>
+            <div class="flex items-center gap-4">
+                <span class="text-sm text-gray-500">{{ user.display_name }}</span>
+                <a href="/logout" class="text-sm text-gray-500 hover:text-warm-600 transition-colors">Đăng xuất</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-2xl mx-auto px-4 sm:px-6 py-8 pb-24">
+        <h1 class="text-lg font-semibold text-gray-900 mb-6">Tài khoản</h1>
+
+        <div class="space-y-6">
+            <section class="bg-surface-0 rounded-lg border border-surface-200 p-5 sm:p-6">
+                <h2 class="text-sm font-semibold text-gray-900 mb-4">Thông tin cá nhân</h2>
+                <dl class="space-y-3 text-sm">
+                    <div class="flex justify-between">
+                        <dt class="text-gray-500">Tên hiển thị</dt>
+                        <dd class="font-medium">{{ user.display_name }}</dd>
+                    </div>
+                    <div class="flex justify-between">
+                        <dt class="text-gray-500">Tên đăng nhập</dt>
+                        <dd class="font-medium">{{ user.username }}</dd>
+                    </div>
+                </dl>
+            </section>
+
+            <section class="bg-surface-0 rounded-lg border border-surface-200 p-5 sm:p-6">
+                <h2 class="text-sm font-semibold text-gray-900 mb-4">Đổi mật khẩu</h2>
+                <form id="passwordForm" onsubmit="changePassword(event)" class="space-y-4">
+                    <div>
+                        <label for="currentPassword" class="block text-sm text-gray-600 mb-1.5">Mật khẩu hiện tại</label>
+                        <input type="password" id="currentPassword" name="current_password" required autocomplete="current-password"
+                            class="w-full px-3.5 py-2.5 rounded-lg border border-gray-300 text-sm transition focus:border-warm-400 focus:ring-0">
+                    </div>
+                    <div>
+                        <label for="newPassword" class="block text-sm text-gray-600 mb-1.5">Mật khẩu mới</label>
+                        <input type="password" id="newPassword" name="new_password" required autocomplete="new-password" minlength="4"
+                            class="w-full px-3.5 py-2.5 rounded-lg border border-gray-300 text-sm transition focus:border-warm-400 focus:ring-0"
+                            placeholder="Tối thiểu 4 ký tự">
+                    </div>
+                    <div>
+                        <label for="confirmPassword" class="block text-sm text-gray-600 mb-1.5">Xác nhận mật khẩu mới</label>
+                        <input type="password" id="confirmPassword" required autocomplete="new-password" minlength="4"
+                            class="w-full px-3.5 py-2.5 rounded-lg border border-gray-300 text-sm transition focus:border-warm-400 focus:ring-0">
+                    </div>
+                    <div id="pwError" class="hidden bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg px-4 py-3"></div>
+                    <div id="pwSuccess" class="hidden bg-emerald-50 border border-emerald-200 text-emerald-700 text-sm rounded-lg px-4 py-3"></div>
+                    <button type="submit" id="pwSubmitBtn"
+                        class="w-full py-2.5 bg-warm-500 text-white font-semibold text-sm rounded-lg hover:bg-warm-600 active:bg-warm-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                        Đổi mật khẩu
+                    </button>
+                </form>
+            </section>
+        </div>
+
+        <div class="mt-8 text-center">
+            <a href="/home" class="text-sm text-gray-500 hover:text-warm-600 transition-colors inline-flex items-center gap-1.5">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"/></svg>
+                Quay lại trang chính
+            </a>
+        </div>
+    </main>
+
+    <script>
+    async function changePassword(e) {
+        e.preventDefault();
+        var errorEl = document.getElementById('pwError');
+        var successEl = document.getElementById('pwSuccess');
+        var btn = document.getElementById('pwSubmitBtn');
+        errorEl.classList.add('hidden');
+        successEl.classList.add('hidden');
+
+        var newPw = document.getElementById('newPassword').value;
+        var confirmPw = document.getElementById('confirmPassword').value;
+
+        if (newPw !== confirmPw) {
+            errorEl.textContent = 'Mật khẩu mới không khớp';
+            errorEl.classList.remove('hidden');
+            return;
+        }
+        if (newPw.length < 4) {
+            errorEl.textContent = 'Mật khẩu mới phải có ít nhất 4 ký tự';
+            errorEl.classList.remove('hidden');
+            return;
+        }
+
+        btn.disabled = true;
+        btn.textContent = 'Đang đổi...';
+
+        try {
+            var form = new FormData();
+            form.append('current_password', document.getElementById('currentPassword').value);
+            form.append('new_password', newPw);
+            var res = await fetch('/api/change-password', { method: 'PUT', body: form });
+            var data = await res.json();
+            if (res.ok) {
+                successEl.textContent = data.message;
+                successEl.classList.remove('hidden');
+                document.getElementById('passwordForm').reset();
+            } else {
+                errorEl.textContent = data.error || 'Có lỗi xảy ra';
+                errorEl.classList.remove('hidden');
+            }
+        } catch (err) {
+            errorEl.textContent = 'Lỗi kết nối';
+            errorEl.classList.remove('hidden');
+        }
+        btn.disabled = false;
+        btn.textContent = 'Đổi mật khẩu';
+    }
+    </script>
+</body>
+</html>
