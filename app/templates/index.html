@@ -88,20 +88,24 @@
                 <div class="bg-surface-0 rounded-lg border border-surface-200 overflow-hidden">
                     <button onclick="toggleAccordion(this)" type="button"
                         class="w-full text-left px-4 py-3 flex items-start gap-3 group hover:bg-surface-50 transition-colors">
-                        {% if rule.approval_status == 'approved' %}
+                        {% set status = rule.overall_status() %}
+                        {% set count = rule.approve_count() %}
+                        {% if status == 'approved' %}
                         <svg class="w-4 h-4 mt-[3px] flex-shrink-0 text-emerald-500" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
-                        {% elif rule.approval_status == 'rejected' %}
+                        {% elif status == 'rejected' %}
                         <svg class="w-4 h-4 mt-[3px] flex-shrink-0 text-red-400" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
                         {% else %}
                         <svg class="w-4 h-4 mt-[3px] flex-shrink-0 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z"/></svg>
                         {% endif %}
                         <span class="flex-1 text-sm text-gray-800 font-medium leading-snug">{{ rule.title }}</span>
-                        {% if rule.approval_status == 'approved' %}
-                        <span class="text-[10px] font-semibold uppercase tracking-wider text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full flex-shrink-0">Đồng ý</span>
-                        {% elif rule.approval_status == 'rejected' %}
+                        {% if status == 'approved' %}
+                        <span class="text-[10px] font-semibold uppercase tracking-wider text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full flex-shrink-0">2/2</span>
+                        {% elif status == 'rejected' %}
                         <span class="text-[10px] font-semibold uppercase tracking-wider text-red-600 bg-red-50 px-2 py-0.5 rounded-full flex-shrink-0">Từ chối</span>
+                        {% elif count == 1 %}
+                        <span class="text-[10px] font-semibold uppercase tracking-wider text-amber-600 bg-amber-50 px-2 py-0.5 rounded-full flex-shrink-0">1/2</span>
                         {% else %}
-                        <span class="text-[10px] font-semibold uppercase tracking-wider text-amber-600 bg-amber-50 px-2 py-0.5 rounded-full flex-shrink-0">Chờ duyệt</span>
+                        <span class="text-[10px] font-semibold uppercase tracking-wider text-amber-600 bg-amber-50 px-2 py-0.5 rounded-full flex-shrink-0">0/2</span>
                         {% endif %}
                         <svg class="w-4 h-4 text-gray-400 mt-0.5 chevron flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
@@ -137,34 +141,43 @@
                                         {{ rule.updated_by }} &middot; {{ rule.updated_at|vn_datetime }}
                                     </span>
                                     {% endif %}
-                                    {% if rule.approved_by %}
+                                    {% if rule.vote_1_by %}
                                     <span class="flex items-center gap-1">
-                                        {% if rule.approval_status == 'approved' %}
+                                        {% if rule.vote_1 == 'approved' %}
                                         <svg class="w-3.5 h-3.5 text-emerald-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                                         {% else %}
                                         <svg class="w-3.5 h-3.5 text-red-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.75 9.75l4.5 4.5m0-4.5l-4.5 4.5M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                                         {% endif %}
-                                        {{ rule.approved_by }}{% if rule.approved_at %} &middot; {{ rule.approved_at|vn_datetime }}{% endif %}
+                                        {{ rule.vote_1_by }}{% if rule.vote_1_at %} &middot; {{ rule.vote_1_at|vn_datetime }}{% endif %}
+                                    </span>
+                                    {% endif %}
+                                    {% if rule.vote_2_by %}
+                                    <span class="flex items-center gap-1">
+                                        {% if rule.vote_2 == 'approved' %}
+                                        <svg class="w-3.5 h-3.5 text-emerald-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                        {% else %}
+                                        <svg class="w-3.5 h-3.5 text-red-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.75 9.75l4.5 4.5m0-4.5l-4.5 4.5M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                        {% endif %}
+                                        {{ rule.vote_2_by }}{% if rule.vote_2_at %} &middot; {{ rule.vote_2_at|vn_datetime }}{% endif %}
                                     </span>
                                     {% endif %}
                                 </div>
 
                                 <div class="flex flex-wrap gap-2 mt-3">
-                                    {% if rule.created_by != user.username or rule.approval_status != 'pending' %}
-                                    {% if rule.approval_status != 'approved' %}
+                                    {% set my_vote = rule.get_user_vote(user.username) %}
+                                    {% if my_vote != 'approved' %}
                                     <button onclick="approveRule({{ rule.id }}, 'approved')" type="button"
                                         class="text-xs font-medium text-emerald-600 hover:bg-emerald-50 px-2.5 py-1.5 rounded-md transition-colors flex items-center gap-1.5 border border-emerald-200">
                                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
                                         Đồng ý
                                     </button>
                                     {% endif %}
-                                    {% if rule.approval_status != 'rejected' %}
+                                    {% if my_vote != 'rejected' %}
                                     <button onclick="approveRule({{ rule.id }}, 'rejected')" type="button"
                                         class="text-xs font-medium text-red-500 hover:bg-red-50 px-2.5 py-1.5 rounded-md transition-colors flex items-center gap-1.5 border border-red-200">
                                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
                                         Từ chối
                                     </button>
-                                    {% endif %}
                                     {% endif %}
                                     <button onclick="openFeedbackModal({{ rule.id }}, '{{ rule.title|e }}'{% if rule.feedback %}, `{{ rule.feedback|e }}`{% endif %})" type="button"
                                         class="text-xs font-medium text-gray-500 hover:text-blue-600 hover:bg-blue-50 px-2.5 py-1.5 rounded-md transition-colors flex items-center gap-1.5">

@@ -188,23 +188,30 @@ def approve_rule(
     rule = db.get(Rule, rule_id)
     if not rule:
         raise HTTPException(status_code=404, detail="Quy định không tồn tại")
-    if rule.created_by == user.username and rule.approval_status == "pending":
-        return JSONResponse(
-            {"error": "Không thể tự duyệt luật do chính mình tạo"},
-            status_code=status.HTTP_400_BAD_REQUEST,
-        )
-    if action not in ("approved", "rejected", "pending"):
+    if action not in ("approved", "rejected"):
         return JSONResponse(
             {"error": "Hành động không hợp lệ"},
             status_code=status.HTTP_400_BAD_REQUEST,
         )
-    rule.approval_status = action
-    rule.approved_by = user.username
-    rule.approved_at = datetime.now(timezone.utc)
+    now = datetime.now(timezone.utc)
+    if rule.vote_1_by == user.username:
+        rule.vote_1 = action
+        rule.vote_1_at = now
+    elif rule.vote_2_by == user.username:
+        rule.vote_2 = action
+        rule.vote_2_at = now
+    elif rule.vote_1_by is None:
+        rule.vote_1_by = user.username
+        rule.vote_1 = action
+        rule.vote_1_at = now
+    elif rule.vote_2_by is None:
+        rule.vote_2_by = user.username
+        rule.vote_2 = action
+        rule.vote_2_at = now
     db.add(rule)
     db.commit()
-    labels = {"approved": "Đã đồng ý", "rejected": "Đã từ chối", "pending": "Đã chuyển về chờ duyệt"}
-    return JSONResponse({"message": labels[action]})
+    labels = {"approved": "Đã đồng ý", "rejected": "Đã từ chối"}
+    return JSONResponse({"message": labels[action], "status": rule.overall_status(), "count": rule.approve_count()})
 
 
 @app.put("/api/rules/{rule_id}/feedback")

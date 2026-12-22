@@ -27,9 +27,34 @@ class Rule(SQLModel, table=True):
     updated_by: Optional[str] = None
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     updated_at: Optional[datetime] = None
-    approval_status: str = Field(default="pending")
-    approved_by: Optional[str] = None
-    approved_at: Optional[datetime] = None
+    vote_1_by: Optional[str] = None
+    vote_1: Optional[str] = None
+    vote_1_at: Optional[datetime] = None
+    vote_2_by: Optional[str] = None
+    vote_2: Optional[str] = None
+    vote_2_at: Optional[datetime] = None
     feedback: Optional[str] = None
     feedback_by: Optional[str] = None
     feedback_at: Optional[datetime] = None
+
+    def get_user_vote(self, username: str) -> Optional[str]:
+        if self.vote_1_by == username:
+            return self.vote_1
+        if self.vote_2_by == username:
+            return self.vote_2
+        return None
+
+    def overall_status(self) -> str:
+        if self.vote_1 == "approved" and self.vote_2 == "approved":
+            return "approved"
+        if self.vote_1 == "rejected" or self.vote_2 == "rejected":
+            return "rejected"
+        return "pending"
+
+    def approve_count(self) -> int:
+        count = 0
+        if self.vote_1 == "approved":
+            count += 1
+        if self.vote_2 == "approved":
+            count += 1
+        return count
