@@ -1,0 +1,172 @@
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+from fastapi import Depends, FastAPI, Form, HTTPException, Request, status
+from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
+from fastapi.templating import Jinja2Templates
+from sqlmodel import Session, select
+
+from app.auth import (
+    SESSION_COOKIE,
+    authenticate_user,
+    create_session_token,
+    get_current_user,
+    get_current_user_or_none,
+)
+from app.database import get_session, init_db
+from app.models import Category, Rule, User
+from app.seed import seed_data
+
+app = FastAPI(title="Boundary")
+
+templates = Jinja2Templates(directory=str(Path(__file__).parent / "templates"))
+
+VN_TZ = timezone(timedelta(hours=7))
+
+
+def vn_datetime(dt: datetime) -> str:
+    return dt.replace(tzinfo=timezone.utc).astimezone(VN_TZ).strftime("%d/%m/%Y %H:%M")
+
+
+templates.env.filters["vn_datetime"] = vn_datetime
+
+
+@app.on_event("startup")
+def on_startup():
+    init_db()
+    seed_data()
+
+
+@app.get("/", response_class=HTMLResponse)
+def index(request: Request, user: User | None = Depends(get_current_user_or_none)):
+    if not user:
+        return RedirectResponse(url="/login", status_code=status.HTTP_302_FOUND)
+    return RedirectResponse(url="/home", status_code=status.HTTP_302_FOUND)
+
+
+@app.get("/login", response_class=HTMLResponse)
+def login_page(request: Request, user: User | None = Depends(get_current_user_or_none)):
+    if user:
+        return RedirectResponse(url="/home", status_code=status.HTTP_302_FOUND)
+    return templates.TemplateResponse("login.html", {"request": request, "error": None})
+
+
+@app.post("/login")
+def login(
+    request: Request,
+    username: str = Form(...),
+    password: str = Form(...),
+    db: Session = Depends(get_session),
+):
+    user = authenticate_user(username.strip().lower(), password, db)
+    if not user:
+        return templates.TemplateResponse(
+            "login.html",
+            {"request": request, "error": "Sai tên đăng nhập hoặc mật khẩu"},
+            status_code=status.HTTP_401_UNAUTHORIZED,
+        )
+    token = create_session_token(user.username)
+    response = RedirectResponse(url="/home", status_code=status.HTTP_302_FOUND)
+    response.set_cookie(
+        key=SESSION_COOKIE,
+        value=token,
+        max_age=60 * 60 * 24 * 30,
+        httponly=True,
+        samesite="lax",
+    )
+    return response
+
+
+@app.get("/logout")
+def logout():
+    response = RedirectResponse(url="/login", status_code=status.HTTP_302_FOUND)
+    response.delete_cookie(SESSION_COOKIE)
+    return response
+
+
+@app.get("/home", response_class=HTMLResponse)
+def home(
+    request: Request,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_session),
+):
+    categories = db.exec(select(Category).order_by(Category.sort_order)).all()
+    rules = db.exec(select(Rule)).all()
+
+    grouped = []
+    for cat in categories:
+        cat_rules = [r for r in rules if r.category_id == cat.id]
+        grouped.append((cat, cat_rules))
+
+    return templates.TemplateResponse(
+        "index.html",
+        {"request": request, "user": user, "grouped": grouped},
+    )
+
+
+@app.post("/api/rules")
+def create_rule(
+    request: Request,
+    category_id: int = Form(...),
+    title: str = Form(...),
+    description: str = Form(""),
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_session),
+):
+    cat = db.get(Category, category_id)
+    if not cat:
+        raise HTTPException(status_code=404, detail="Nhóm không tồn tại")
+    rule = Rule(
+        category_id=category_id,
+        title=title.strip(),
+        description=description.strip(),
+        created_by=user.username,
+        created_at=datetime.now(timezone.utc),
+    )
+    db.add(rule)
+    db.commit()
+    db.refresh(rule)
+    return JSONResponse(
+        {"id": rule.id, "message": "Đã thêm quy định mới"},
+        status_code=status.HTTP_201_CREATED,
+    )
+
+
+@app.put("/api/rules/{rule_id}")
+def update_rule(
+    rule_id: int,
+    request: Request,
+    title: str = Form(...),
+    description: str = Form(""),
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_session),
+):
+    rule = db.get(Rule, rule_id)
+    if not rule:
+        raise HTTPException(status_code=404, detail="Quy định không tồn tại")
+    rule.title = title.strip()
+    rule.description = description.strip()
+    rule.updated_by = user.username
+    rule.updated_at = datetime.now(timezone.utc)
+    db.add(rule)
+    db.commit()
+    return JSONResponse({"message": "Đã cập nhật quy định"})
+
+
+@app.delete("/api/rules/{rule_id}")
+def delete_rule(
+    rule_id: int,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_session),
+):
+    rule = db.get(Rule, rule_id)
+    if not rule:
+        raise HTTPException(status_code=404, detail="Quy định không tồn tại")
+    db.delete(rule)
+    db.commit()
+    return JSONResponse({"message": "Đã xóa quy định"})
+
+
+@app.exception_handler(401)
+async def unauthorized_handler(request: Request, exc: HTTPException):
+    return RedirectResponse(url="/login", status_code=status.HTTP_302_FOUND)
