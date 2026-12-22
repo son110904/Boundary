@@ -178,6 +178,82 @@ def change_password(
     return JSONResponse({"message": "Đã đổi mật khẩu thành công"})
 
 
+@app.put("/api/rules/{rule_id}/approve")
+def approve_rule(
+    rule_id: int,
+    action: str = Form(...),
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_session),
+):
+    rule = db.get(Rule, rule_id)
+    if not rule:
+        raise HTTPException(status_code=404, detail="Quy định không tồn tại")
+    if rule.created_by == user.username and rule.approval_status == "pending":
+        return JSONResponse(
+            {"error": "Không thể tự duyệt luật do chính mình tạo"},
+            status_code=status.HTTP_400_BAD_REQUEST,
+        )
+    if action not in ("approved", "rejected", "pending"):
+        return JSONResponse(
+            {"error": "Hành động không hợp lệ"},
+            status_code=status.HTTP_400_BAD_REQUEST,
+        )
+    rule.approval_status = action
+    rule.approved_by = user.username
+    rule.approved_at = datetime.now(timezone.utc)
+    db.add(rule)
+    db.commit()
+    labels = {"approved": "Đã đồng ý", "rejected": "Đã từ chối", "pending": "Đã chuyển về chờ duyệt"}
+    return JSONResponse({"message": labels[action]})
+
+
+@app.put("/api/rules/{rule_id}/feedback")
+def feedback_rule(
+    rule_id: int,
+    feedback: str = Form(...),
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_session),
+):
+    rule = db.get(Rule, rule_id)
+    if not rule:
+        raise HTTPException(status_code=404, detail="Quy định không tồn tại")
+    rule.feedback = feedback.strip()
+    rule.feedback_by = user.username
+    rule.feedback_at = datetime.now(timezone.utc)
+    db.add(rule)
+    db.commit()
+    return JSONResponse({"message": "Đã gửi góp ý"})
+
+
+@app.post("/api/categories")
+def create_category(
+    name: str = Form(...),
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_session),
+):
+    name = name.strip()
+    if not name:
+        return JSONResponse(
+            {"error": "Tên chủ đề không được để trống"},
+            status_code=status.HTTP_400_BAD_REQUEST,
+        )
+    existing = db.exec(select(Category).where(Category.name == name)).first()
+    if existing:
+        return JSONResponse(
+            {"error": "Chủ đề này đã tồn tại"},
+            status_code=status.HTTP_400_BAD_REQUEST,
+        )
+    max_order = db.exec(select(Category.sort_order).order_by(Category.sort_order.desc())).first()
+    cat = Category(name=name, sort_order=(max_order or 0) + 1)
+    db.add(cat)
+    db.commit()
+    db.refresh(cat)
+    return JSONResponse(
+        {"id": cat.id, "message": "Đã thêm chủ đề mới"},
+        status_code=status.HTTP_201_CREATED,
+    )
+
+
 @app.delete("/api/rules/{rule_id}")
 def delete_rule(
     rule_id: int,

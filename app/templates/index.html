@@ -88,16 +88,40 @@
                 <div class="bg-surface-0 rounded-lg border border-surface-200 overflow-hidden">
                     <button onclick="toggleAccordion(this)" type="button"
                         class="w-full text-left px-4 py-3 flex items-start gap-3 group hover:bg-surface-50 transition-colors">
-                        <svg class="w-1.5 h-1.5 mt-[7px] flex-shrink-0 text-warm-400" viewBox="0 0 6 6" fill="currentColor"><circle cx="3" cy="3" r="3"/></svg>
+                        {% if rule.approval_status == 'approved' %}
+                        <svg class="w-4 h-4 mt-[3px] flex-shrink-0 text-emerald-500" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+                        {% elif rule.approval_status == 'rejected' %}
+                        <svg class="w-4 h-4 mt-[3px] flex-shrink-0 text-red-400" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                        {% else %}
+                        <svg class="w-4 h-4 mt-[3px] flex-shrink-0 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z"/></svg>
+                        {% endif %}
                         <span class="flex-1 text-sm text-gray-800 font-medium leading-snug">{{ rule.title }}</span>
+                        {% if rule.approval_status == 'approved' %}
+                        <span class="text-[10px] font-semibold uppercase tracking-wider text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full flex-shrink-0">Đồng ý</span>
+                        {% elif rule.approval_status == 'rejected' %}
+                        <span class="text-[10px] font-semibold uppercase tracking-wider text-red-600 bg-red-50 px-2 py-0.5 rounded-full flex-shrink-0">Từ chối</span>
+                        {% else %}
+                        <span class="text-[10px] font-semibold uppercase tracking-wider text-amber-600 bg-amber-50 px-2 py-0.5 rounded-full flex-shrink-0">Chờ duyệt</span>
+                        {% endif %}
                         <svg class="w-4 h-4 text-gray-400 mt-0.5 chevron flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
                         </svg>
                     </button>
                     <div class="accordion-body">
                         <div>
-                            <div class="px-4 pb-4 pl-[38px]">
+                            <div class="px-4 pb-4 pl-[42px]">
                                 <p class="text-sm text-gray-600 leading-relaxed mb-3">{{ rule.description }}</p>
+
+                                {% if rule.feedback %}
+                                <div class="mb-3 p-3 rounded-lg bg-surface-50 border border-surface-200">
+                                    <div class="flex items-center gap-1.5 text-xs text-gray-500 mb-1">
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7.5 8.25h9m-9 3H12m-9.75 1.51c0 1.6 1.123 2.994 2.707 3.227 1.087.16 2.185.283 3.293.369V21l4.076-4.076a1.526 1.526 0 011.037-.443 48.282 48.282 0 005.68-.494c1.584-.233 2.707-1.626 2.707-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0012 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018z"/></svg>
+                                        <span>{{ rule.feedback_by }}{% if rule.feedback_at %} &middot; {{ rule.feedback_at|vn_datetime }}{% endif %}</span>
+                                    </div>
+                                    <p class="text-sm text-gray-700">{{ rule.feedback }}</p>
+                                </div>
+                                {% endif %}
+
                                 <div class="flex flex-wrap gap-x-4 gap-y-1 text-xs text-gray-500">
                                     <span class="flex items-center gap-1">
                                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.5 20.25a8.25 8.25 0 0115 0"/></svg>
@@ -113,8 +137,40 @@
                                         {{ rule.updated_by }} &middot; {{ rule.updated_at|vn_datetime }}
                                     </span>
                                     {% endif %}
+                                    {% if rule.approved_by %}
+                                    <span class="flex items-center gap-1">
+                                        {% if rule.approval_status == 'approved' %}
+                                        <svg class="w-3.5 h-3.5 text-emerald-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                        {% else %}
+                                        <svg class="w-3.5 h-3.5 text-red-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.75 9.75l4.5 4.5m0-4.5l-4.5 4.5M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                        {% endif %}
+                                        {{ rule.approved_by }}{% if rule.approved_at %} &middot; {{ rule.approved_at|vn_datetime }}{% endif %}
+                                    </span>
+                                    {% endif %}
                                 </div>
-                                <div class="flex gap-2 mt-3">
+
+                                <div class="flex flex-wrap gap-2 mt-3">
+                                    {% if rule.created_by != user.username or rule.approval_status != 'pending' %}
+                                    {% if rule.approval_status != 'approved' %}
+                                    <button onclick="approveRule({{ rule.id }}, 'approved')" type="button"
+                                        class="text-xs font-medium text-emerald-600 hover:bg-emerald-50 px-2.5 py-1.5 rounded-md transition-colors flex items-center gap-1.5 border border-emerald-200">
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+                                        Đồng ý
+                                    </button>
+                                    {% endif %}
+                                    {% if rule.approval_status != 'rejected' %}
+                                    <button onclick="approveRule({{ rule.id }}, 'rejected')" type="button"
+                                        class="text-xs font-medium text-red-500 hover:bg-red-50 px-2.5 py-1.5 rounded-md transition-colors flex items-center gap-1.5 border border-red-200">
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                                        Từ chối
+                                    </button>
+                                    {% endif %}
+                                    {% endif %}
+                                    <button onclick="openFeedbackModal({{ rule.id }}, '{{ rule.title|e }}'{% if rule.feedback %}, `{{ rule.feedback|e }}`{% endif %})" type="button"
+                                        class="text-xs font-medium text-gray-500 hover:text-blue-600 hover:bg-blue-50 px-2.5 py-1.5 rounded-md transition-colors flex items-center gap-1.5">
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7.5 8.25h9m-9 3H12m-9.75 1.51c0 1.6 1.123 2.994 2.707 3.227 1.087.16 2.185.283 3.293.369V21l4.076-4.076a1.526 1.526 0 011.037-.443 48.282 48.282 0 005.68-.494c1.584-.233 2.707-1.626 2.707-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0012 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018z"/></svg>
+                                        Góp ý
+                                    </button>
                                     <button onclick="openEditModal({{ rule.id }}, '{{ rule.title|e }}', `{{ rule.description|e }}`)" type="button"
                                         class="text-xs font-medium text-gray-500 hover:text-warm-600 hover:bg-warm-50 px-2.5 py-1.5 rounded-md transition-colors flex items-center gap-1.5">
                                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z"/></svg>
@@ -140,9 +196,17 @@
             </div>
         </section>
         {% endfor %}
+
+        <div class="mt-10">
+            <button onclick="openCategoryModal()" type="button"
+                class="w-full text-left px-4 py-3 rounded-lg border-2 border-dashed border-surface-300 text-gray-400 text-sm hover:border-warm-400 hover:text-warm-500 transition-colors flex items-center justify-center gap-2.5">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M12 5v14m7-7H5"/></svg>
+                Thêm chủ đề mới
+            </button>
+        </div>
     </main>
 
-    <!-- Add Modal -->
+    <!-- Add Rule Modal -->
     <div id="addModal" class="fixed inset-0 z-50 hidden items-center justify-center p-5 modal-overlay" style="background:rgba(0,0,0,0.25);">
         <div class="modal-panel bg-surface-0 rounded-xl border border-surface-200 shadow-xl w-full max-w-md overflow-y-auto">
             <form id="addForm" onsubmit="submitAdd(event)" class="p-6 sm:p-7 space-y-5">
@@ -176,7 +240,7 @@
         </div>
     </div>
 
-    <!-- Edit Modal -->
+    <!-- Edit Rule Modal -->
     <div id="editModal" class="fixed inset-0 z-50 hidden items-center justify-center p-5 modal-overlay" style="background:rgba(0,0,0,0.25);">
         <div class="modal-panel bg-surface-0 rounded-xl border border-surface-200 shadow-xl w-full max-w-md overflow-y-auto">
             <form id="editForm" onsubmit="submitEdit(event)" class="p-6 sm:p-7 space-y-5">
@@ -231,6 +295,61 @@
         </div>
     </div>
 
+    <!-- Feedback Modal -->
+    <div id="feedbackModal" class="fixed inset-0 z-50 hidden items-center justify-center p-5 modal-overlay" style="background:rgba(0,0,0,0.25);">
+        <div class="modal-panel bg-surface-0 rounded-xl border border-surface-200 shadow-xl w-full max-w-md overflow-y-auto">
+            <form id="feedbackForm" onsubmit="submitFeedback(event)" class="p-6 sm:p-7 space-y-5">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-base font-bold text-gray-900">Góp ý</h3>
+                    <button type="button" onclick="closeModal('feedbackModal')" class="text-gray-400 hover:text-gray-600 p-1 -mr-1 rounded transition-colors">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+                <p id="feedbackRuleName" class="text-sm text-warm-500 font-medium -mt-2"></p>
+                <input type="hidden" id="feedbackRuleId">
+                <div>
+                    <label for="feedbackText" class="block text-sm font-medium text-gray-700 mb-1.5">Ý kiến của bạn</label>
+                    <textarea id="feedbackText" name="feedback" rows="4" required
+                        class="w-full px-3.5 py-2.5 rounded-lg border border-gray-300 text-sm text-gray-900 transition focus:border-warm-400 focus:ring-0 resize-none"
+                        placeholder="Chia sẻ suy nghĩ, đề xuất điều chỉnh..."></textarea>
+                </div>
+                <div class="flex gap-3 pt-1">
+                    <button type="button" onclick="closeModal('feedbackModal')"
+                        class="flex-1 py-2.5 rounded-lg border border-gray-300 text-gray-600 text-sm font-medium hover:bg-surface-50 transition-colors">Hủy</button>
+                    <button type="submit" id="feedbackSubmitBtn"
+                        class="flex-1 py-2.5 rounded-lg bg-warm-500 text-white text-sm font-semibold hover:bg-warm-600 active:bg-warm-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">Gửi góp ý</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Category Modal -->
+    <div id="categoryModal" class="fixed inset-0 z-50 hidden items-center justify-center p-5 modal-overlay" style="background:rgba(0,0,0,0.25);">
+        <div class="modal-panel bg-surface-0 rounded-xl border border-surface-200 shadow-xl w-full max-w-sm overflow-y-auto">
+            <form id="categoryForm" onsubmit="submitCategory(event)" class="p-6 sm:p-7 space-y-5">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-base font-bold text-gray-900">Thêm chủ đề mới</h3>
+                    <button type="button" onclick="closeModal('categoryModal')" class="text-gray-400 hover:text-gray-600 p-1 -mr-1 rounded transition-colors">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+                <div>
+                    <label for="categoryName" class="block text-sm font-medium text-gray-700 mb-1.5">Tên chủ đề</label>
+                    <input type="text" id="categoryName" name="name" required maxlength="100"
+                        class="w-full px-3.5 py-2.5 rounded-lg border border-gray-300 text-sm text-gray-900 transition focus:border-warm-400 focus:ring-0"
+                        placeholder="VD: Sức khỏe & Lối sống">
+                </div>
+                <p id="categoryError" class="text-sm text-red-600 hidden"></p>
+                <div class="flex gap-3 pt-1">
+                    <button type="button" onclick="closeModal('categoryModal')"
+                        class="flex-1 py-2.5 rounded-lg border border-gray-300 text-gray-600 text-sm font-medium hover:bg-surface-50 transition-colors">Hủy</button>
+                    <button type="submit" id="categorySubmitBtn"
+                        class="flex-1 py-2.5 rounded-lg bg-warm-500 text-white text-sm font-semibold hover:bg-warm-600 active:bg-warm-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">Thêm</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- Password Modal -->
     <div id="passwordModal" class="fixed inset-0 z-50 hidden items-center justify-center p-5 modal-overlay" style="background:rgba(0,0,0,0.25);">
         <div class="modal-panel bg-surface-0 rounded-xl border border-surface-200 shadow-xl w-full max-w-sm overflow-y-auto">
@@ -278,16 +397,16 @@
     </div>
 
     <script>
+        var currentUser = '{{ user.username }}';
+
         function toggleAccordion(btn) {
             const body = btn.nextElementSibling;
             const chevron = btn.querySelector('.chevron');
             const isOpen = body.classList.contains('open');
-
             document.querySelectorAll('.accordion-body.open').forEach(function(el) {
                 el.classList.remove('open');
                 el.previousElementSibling.querySelector('.chevron').classList.remove('rotated');
             });
-
             if (!isOpen) {
                 body.classList.add('open');
                 chevron.classList.add('rotated');
@@ -300,6 +419,7 @@
             document.getElementById('addTitle').value = '';
             document.getElementById('addDesc').value = '';
             document.getElementById('addSubmitBtn').disabled = false;
+            document.getElementById('addSubmitBtn').textContent = 'Thêm';
             showModal('addModal');
             setTimeout(function() { document.getElementById('addTitle').focus(); }, 100);
         }
@@ -309,6 +429,7 @@
             document.getElementById('editTitle').value = title;
             document.getElementById('editDesc').value = desc;
             document.getElementById('editSubmitBtn').disabled = false;
+            document.getElementById('editSubmitBtn').textContent = 'Lưu';
             showModal('editModal');
             setTimeout(function() { document.getElementById('editTitle').focus(); }, 100);
         }
@@ -317,7 +438,38 @@
             document.getElementById('deleteRuleId').value = ruleId;
             document.getElementById('deleteRuleName').textContent = title;
             document.getElementById('deleteConfirmBtn').disabled = false;
+            document.getElementById('deleteConfirmBtn').textContent = 'Xóa';
             showModal('deleteModal');
+        }
+
+        function openFeedbackModal(ruleId, title, existingFeedback) {
+            document.getElementById('feedbackRuleId').value = ruleId;
+            document.getElementById('feedbackRuleName').textContent = title;
+            document.getElementById('feedbackText').value = existingFeedback || '';
+            document.getElementById('feedbackSubmitBtn').disabled = false;
+            document.getElementById('feedbackSubmitBtn').textContent = 'Gửi góp ý';
+            showModal('feedbackModal');
+            setTimeout(function() { document.getElementById('feedbackText').focus(); }, 100);
+        }
+
+        function openCategoryModal() {
+            document.getElementById('categoryName').value = '';
+            document.getElementById('categoryError').classList.add('hidden');
+            document.getElementById('categorySubmitBtn').disabled = false;
+            document.getElementById('categorySubmitBtn').textContent = 'Thêm';
+            showModal('categoryModal');
+            setTimeout(function() { document.getElementById('categoryName').focus(); }, 100);
+        }
+
+        function openPasswordModal() {
+            document.getElementById('currentPassword').value = '';
+            document.getElementById('newPassword').value = '';
+            document.getElementById('confirmPassword').value = '';
+            document.getElementById('passwordError').classList.add('hidden');
+            document.getElementById('passwordSubmitBtn').disabled = false;
+            document.getElementById('passwordSubmitBtn').textContent = 'Đổi mật khẩu';
+            showModal('passwordModal');
+            setTimeout(function() { document.getElementById('currentPassword').focus(); }, 100);
         }
 
         function showModal(id) {
@@ -328,26 +480,17 @@
                 requestAnimationFrame(function() { modal.classList.add('visible'); });
             });
             modal.addEventListener('click', function handler(e) {
-                if (e.target === modal) {
-                    closeModal(id);
-                    modal.removeEventListener('click', handler);
-                }
+                if (e.target === modal) { closeModal(id); modal.removeEventListener('click', handler); }
             });
             document.addEventListener('keydown', function handler(e) {
-                if (e.key === 'Escape') {
-                    closeModal(id);
-                    document.removeEventListener('keydown', handler);
-                }
+                if (e.key === 'Escape') { closeModal(id); document.removeEventListener('keydown', handler); }
             });
         }
 
         function closeModal(id) {
             var modal = document.getElementById(id);
             modal.classList.remove('visible');
-            setTimeout(function() {
-                modal.classList.add('hidden');
-                modal.classList.remove('flex');
-            }, 200);
+            setTimeout(function() { modal.classList.add('hidden'); modal.classList.remove('flex'); }, 200);
         }
 
         function showToast(msg) {
@@ -365,61 +508,78 @@
         async function submitAdd(e) {
             e.preventDefault();
             var btn = document.getElementById('addSubmitBtn');
-            btn.disabled = true;
-            btn.textContent = 'Đang thêm...';
+            btn.disabled = true; btn.textContent = 'Đang thêm...';
             var form = new FormData(document.getElementById('addForm'));
             try {
                 var res = await fetch('/api/rules', { method: 'POST', body: form });
-                if (res.ok) {
-                    closeModal('addModal');
-                    showToast('Đã thêm quy định mới');
-                    setTimeout(function() { location.reload(); }, 600);
-                } else {
-                    btn.disabled = false;
-                    btn.textContent = 'Thêm';
-                    showToast('Có lỗi xảy ra, vui lòng thử lại');
-                }
-            } catch (_) {
-                btn.disabled = false;
-                btn.textContent = 'Thêm';
-                showToast('Không thể kết nối, vui lòng thử lại');
-            }
+                if (res.ok) { closeModal('addModal'); showToast('Đã thêm quy định mới'); setTimeout(function() { location.reload(); }, 600); }
+                else { btn.disabled = false; btn.textContent = 'Thêm'; showToast('Có lỗi xảy ra'); }
+            } catch (_) { btn.disabled = false; btn.textContent = 'Thêm'; showToast('Không thể kết nối'); }
         }
 
         async function submitEdit(e) {
             e.preventDefault();
             var btn = document.getElementById('editSubmitBtn');
-            btn.disabled = true;
-            btn.textContent = 'Đang lưu...';
+            btn.disabled = true; btn.textContent = 'Đang lưu...';
             var ruleId = document.getElementById('editRuleId').value;
             var form = new FormData(document.getElementById('editForm'));
             try {
                 var res = await fetch('/api/rules/' + ruleId, { method: 'PUT', body: form });
-                if (res.ok) {
-                    closeModal('editModal');
-                    showToast('Đã cập nhật quy định');
-                    setTimeout(function() { location.reload(); }, 600);
-                } else {
-                    btn.disabled = false;
-                    btn.textContent = 'Lưu';
-                    showToast('Có lỗi xảy ra, vui lòng thử lại');
-                }
-            } catch (_) {
-                btn.disabled = false;
-                btn.textContent = 'Lưu';
-                showToast('Không thể kết nối, vui lòng thử lại');
-            }
+                if (res.ok) { closeModal('editModal'); showToast('Đã cập nhật quy định'); setTimeout(function() { location.reload(); }, 600); }
+                else { btn.disabled = false; btn.textContent = 'Lưu'; showToast('Có lỗi xảy ra'); }
+            } catch (_) { btn.disabled = false; btn.textContent = 'Lưu'; showToast('Không thể kết nối'); }
         }
 
-        function openPasswordModal() {
-            document.getElementById('currentPassword').value = '';
-            document.getElementById('newPassword').value = '';
-            document.getElementById('confirmPassword').value = '';
-            document.getElementById('passwordError').classList.add('hidden');
-            document.getElementById('passwordSubmitBtn').disabled = false;
-            document.getElementById('passwordSubmitBtn').textContent = 'Đổi mật khẩu';
-            showModal('passwordModal');
-            setTimeout(function() { document.getElementById('currentPassword').focus(); }, 100);
+        async function executeDelete() {
+            var btn = document.getElementById('deleteConfirmBtn');
+            btn.disabled = true; btn.textContent = 'Đang xóa...';
+            var ruleId = document.getElementById('deleteRuleId').value;
+            try {
+                var res = await fetch('/api/rules/' + ruleId, { method: 'DELETE' });
+                if (res.ok) { closeModal('deleteModal'); showToast('Đã xóa quy định'); setTimeout(function() { location.reload(); }, 600); }
+                else { btn.disabled = false; btn.textContent = 'Xóa'; showToast('Có lỗi xảy ra'); }
+            } catch (_) { btn.disabled = false; btn.textContent = 'Xóa'; showToast('Không thể kết nối'); }
+        }
+
+        async function approveRule(ruleId, action) {
+            var form = new FormData();
+            form.append('action', action);
+            try {
+                var res = await fetch('/api/rules/' + ruleId + '/approve', { method: 'PUT', body: form });
+                var data = await res.json();
+                if (res.ok) { showToast(data.message); setTimeout(function() { location.reload(); }, 600); }
+                else { showToast(data.error || 'Có lỗi xảy ra'); }
+            } catch (_) { showToast('Không thể kết nối'); }
+        }
+
+        async function submitFeedback(e) {
+            e.preventDefault();
+            var btn = document.getElementById('feedbackSubmitBtn');
+            btn.disabled = true; btn.textContent = 'Đang gửi...';
+            var ruleId = document.getElementById('feedbackRuleId').value;
+            var form = new FormData();
+            form.append('feedback', document.getElementById('feedbackText').value);
+            try {
+                var res = await fetch('/api/rules/' + ruleId + '/feedback', { method: 'PUT', body: form });
+                if (res.ok) { closeModal('feedbackModal'); showToast('Đã gửi góp ý'); setTimeout(function() { location.reload(); }, 600); }
+                else { btn.disabled = false; btn.textContent = 'Gửi góp ý'; showToast('Có lỗi xảy ra'); }
+            } catch (_) { btn.disabled = false; btn.textContent = 'Gửi góp ý'; showToast('Không thể kết nối'); }
+        }
+
+        async function submitCategory(e) {
+            e.preventDefault();
+            var btn = document.getElementById('categorySubmitBtn');
+            var errorEl = document.getElementById('categoryError');
+            btn.disabled = true; btn.textContent = 'Đang thêm...';
+            errorEl.classList.add('hidden');
+            var form = new FormData();
+            form.append('name', document.getElementById('categoryName').value);
+            try {
+                var res = await fetch('/api/categories', { method: 'POST', body: form });
+                var data = await res.json();
+                if (res.ok) { closeModal('categoryModal'); showToast('Đã thêm chủ đề mới'); setTimeout(function() { location.reload(); }, 600); }
+                else { errorEl.textContent = data.error || 'Có lỗi xảy ra'; errorEl.classList.remove('hidden'); btn.disabled = false; btn.textContent = 'Thêm'; }
+            } catch (_) { errorEl.textContent = 'Không thể kết nối'; errorEl.classList.remove('hidden'); btn.disabled = false; btn.textContent = 'Thêm'; }
         }
 
         async function submitPassword(e) {
@@ -427,63 +587,19 @@
             var errorEl = document.getElementById('passwordError');
             var newPw = document.getElementById('newPassword').value;
             var confirmPw = document.getElementById('confirmPassword').value;
-
-            if (newPw !== confirmPw) {
-                errorEl.textContent = 'Mật khẩu mới không khớp';
-                errorEl.classList.remove('hidden');
-                return;
-            }
+            if (newPw !== confirmPw) { errorEl.textContent = 'Mật khẩu mới không khớp'; errorEl.classList.remove('hidden'); return; }
             errorEl.classList.add('hidden');
-
             var btn = document.getElementById('passwordSubmitBtn');
-            btn.disabled = true;
-            btn.textContent = 'Đang lưu...';
-
+            btn.disabled = true; btn.textContent = 'Đang lưu...';
             var form = new FormData();
             form.append('current_password', document.getElementById('currentPassword').value);
             form.append('new_password', newPw);
-
             try {
                 var res = await fetch('/api/change-password', { method: 'PUT', body: form });
                 var data = await res.json();
-                if (res.ok) {
-                    closeModal('passwordModal');
-                    showToast('Đã đổi mật khẩu thành công');
-                } else {
-                    errorEl.textContent = data.error || 'Có lỗi xảy ra';
-                    errorEl.classList.remove('hidden');
-                    btn.disabled = false;
-                    btn.textContent = 'Đổi mật khẩu';
-                }
-            } catch (_) {
-                errorEl.textContent = 'Không thể kết nối, vui lòng thử lại';
-                errorEl.classList.remove('hidden');
-                btn.disabled = false;
-                btn.textContent = 'Đổi mật khẩu';
-            }
-        }
-
-        async function executeDelete() {
-            var btn = document.getElementById('deleteConfirmBtn');
-            btn.disabled = true;
-            btn.textContent = 'Đang xóa...';
-            var ruleId = document.getElementById('deleteRuleId').value;
-            try {
-                var res = await fetch('/api/rules/' + ruleId, { method: 'DELETE' });
-                if (res.ok) {
-                    closeModal('deleteModal');
-                    showToast('Đã xóa quy định');
-                    setTimeout(function() { location.reload(); }, 600);
-                } else {
-                    btn.disabled = false;
-                    btn.textContent = 'Xóa';
-                    showToast('Có lỗi xảy ra, vui lòng thử lại');
-                }
-            } catch (_) {
-                btn.disabled = false;
-                btn.textContent = 'Xóa';
-                showToast('Không thể kết nối, vui lòng thử lại');
-            }
+                if (res.ok) { closeModal('passwordModal'); showToast('Đã đổi mật khẩu thành công'); }
+                else { errorEl.textContent = data.error || 'Có lỗi xảy ra'; errorEl.classList.remove('hidden'); btn.disabled = false; btn.textContent = 'Đổi mật khẩu'; }
+            } catch (_) { errorEl.textContent = 'Không thể kết nối'; errorEl.classList.remove('hidden'); btn.disabled = false; btn.textContent = 'Đổi mật khẩu'; }
         }
     </script>
 </body>

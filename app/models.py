@@ -27,3 +27,9 @@ class Rule(SQLModel, table=True):
     updated_by: Optional[str] = None
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     updated_at: Optional[datetime] = None
+    approval_status: str = Field(default="pending")
+    approved_by: Optional[str] = None
+    approved_at: Optional[datetime] = None
+    feedback: Optional[str] = None
+    feedback_by: Optional[str] = None
+    feedback_at: Optional[datetime] = None
