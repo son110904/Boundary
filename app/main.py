@@ -12,6 +12,8 @@ from app.auth import (
     create_session_token,
     get_current_user,
     get_current_user_or_none,
+    hash_password,
+    verify_password,
 )
 from app.database import get_session, init_db
 from app.models import Category, Rule, User
@@ -151,6 +153,29 @@ def update_rule(
     db.add(rule)
     db.commit()
     return JSONResponse({"message": "Đã cập nhật quy định"})
+
+
+@app.put("/api/change-password")
+def change_password(
+    current_password: str = Form(...),
+    new_password: str = Form(...),
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_session),
+):
+    if not verify_password(current_password, user.hashed_password):
+        return JSONResponse(
+            {"error": "Mật khẩu hiện tại không đúng"},
+            status_code=status.HTTP_400_BAD_REQUEST,
+        )
+    if len(new_password) < 4:
+        return JSONResponse(
+            {"error": "Mật khẩu mới phải có ít nhất 4 ký tự"},
+            status_code=status.HTTP_400_BAD_REQUEST,
+        )
+    user.hashed_password = hash_password(new_password)
+    db.add(user)
+    db.commit()
+    return JSONResponse({"message": "Đã đổi mật khẩu thành công"})
 
 
 @app.delete("/api/rules/{rule_id}")
