@@ -17,6 +17,11 @@ CATEGORIES = [
     {"name": "Mạng xã hội & Người khác giới", "icon": "", "sort_order": 3},
     {"name": "Tài chính & Chi tiêu", "icon": "", "sort_order": 4},
     {"name": "Gia đình & Bạn bè", "icon": "", "sort_order": 5},
+    {"name": "Sức khỏe & Lối sống", "icon": "", "sort_order": 6},
+    {"name": "Kế hoạch tương lai", "icon": "", "sort_order": 7},
+    {"name": "Tình cảm & Thể hiện yêu thương", "icon": "", "sort_order": 8},
+    {"name": "Sinh hoạt chung & Nhà cửa", "icon": "", "sort_order": 9},
+    {"name": "Giải trí & Du lịch", "icon": "", "sort_order": 10},
 ]
 
 RULES = {
@@ -133,6 +138,116 @@ RULES = {
             "title": "Giữ ranh giới rõ ràng với người yêu cũ",
             "description": "Không liên lạc, gặp gỡ riêng với người yêu cũ trừ khi thực sự cần thiết (ví dụ: cùng công ty). Nếu tình cờ gặp hoặc bị liên lạc, phải thông báo cho đối phương ngay.",
             "created_by": "hongson",
+        },
+    ],
+    "Sức khỏe & Lối sống": [
+        {
+            "title": "Nhắc nhau ăn uống đúng giờ, đủ bữa",
+            "description": "Dù bận đến đâu cũng phải đảm bảo ăn đủ 3 bữa. Nếu biết đối phương đang bận quên ăn, hãy nhắc nhở nhẹ nhàng thay vì mặc kệ.",
+            "created_by": "haanh",
+        },
+        {
+            "title": "Không ép đối phương thay đổi thói quen đột ngột",
+            "description": "Nếu muốn đối phương thay đổi thói quen (ăn uống, tập thể dục, ngủ sớm...), hãy khuyến khích từ từ chứ không ép buộc hoặc chê bai. Thay đổi cần thời gian.",
+            "created_by": "hongson",
+        },
+        {
+            "title": "Quan tâm khi đối phương ốm hoặc mệt",
+            "description": "Khi người kia bị ốm hoặc kiệt sức, phải dành thời gian chăm sóc, hỏi thăm. Không được thờ ơ hoặc nói 'tự lo đi'. Đây là lúc cần nhau nhất.",
+            "created_by": "haanh",
+        },
+        {
+            "title": "Hạn chế thức khuya không lý do",
+            "description": "Cố gắng ngủ trước 12h đêm. Nếu cần thức khuya vì công việc, hãy thông báo cho đối phương để không lo lắng. Sức khỏe là ưu tiên hàng đầu.",
+            "created_by": "hongson",
+        },
+    ],
+    "Kế hoạch tương lai": [
+        {
+            "title": "Nói chuyện về tương lai ít nhất mỗi tháng một lần",
+            "description": "Dành thời gian mỗi tháng để chia sẻ về mục tiêu cá nhân, kế hoạch chung, và hướng đi của mối quan hệ. Không phải để gây áp lực mà để cả hai cùng hướng về một phía.",
+            "created_by": "hongson",
+        },
+        {
+            "title": "Tôn trọng mục tiêu sự nghiệp của nhau",
+            "description": "Nếu đối phương muốn học thêm, chuyển việc, hoặc theo đuổi đam mê, hãy ủng hộ thay vì cản trở. Cả hai cùng phát triển thì mối quan hệ mới bền vững.",
+            "created_by": "haanh",
+        },
+        {
+            "title": "Cùng nhau lập kế hoạch tiết kiệm",
+            "description": "Thống nhất một mục tiêu tiết kiệm chung (du lịch, mua nhà, quỹ khẩn cấp...) và cùng đóng góp đều đặn. Có thể mỗi tháng bỏ ra một khoản cố định vào quỹ chung.",
+            "created_by": "hongson",
+        },
+        {
+            "title": "Không giấu những thay đổi lớn trong cuộc sống",
+            "description": "Nếu có quyết định lớn ảnh hưởng đến cả hai (chuyển thành phố, nghỉ việc, du học...), phải bàn bạc kỹ trước chứ không tự quyết rồi thông báo sau.",
+            "created_by": "haanh",
+        },
+    ],
+    "Tình cảm & Thể hiện yêu thương": [
+        {
+            "title": "Nói 'Anh/Em yêu' mỗi ngày",
+            "description": "Dù quen nhau bao lâu, đừng ngại thể hiện tình cảm bằng lời nói. Một câu 'yêu' đơn giản mỗi ngày giúp cả hai luôn cảm thấy được trân trọng.",
+            "created_by": "haanh",
+        },
+        {
+            "title": "Không so sánh đối phương với người khác",
+            "description": "Tuyệt đối không so sánh người yêu với người yêu cũ, bạn bè, hoặc bất kỳ ai khác. Mỗi người là duy nhất và xứng đáng được yêu thương vì chính họ.",
+            "created_by": "hongson",
+        },
+        {
+            "title": "Tạo bất ngờ nhỏ cho nhau",
+            "description": "Thỉnh thoảng tạo những bất ngờ nhỏ: viết thư tay, mua món đồ đối phương thích, nấu bữa ăn đặc biệt. Không cần đắt tiền, chỉ cần chân thành và chu đáo.",
+            "created_by": "haanh",
+        },
+        {
+            "title": "Lắng nghe nhau thật sự, không phải chỉ để đáp lại",
+            "description": "Khi đối phương chia sẻ, hãy lắng nghe với sự đồng cảm. Đặt điện thoại xuống, nhìn vào mắt, và thể hiện rằng bạn thực sự quan tâm đến cảm xúc của họ.",
+            "created_by": "hongson",
+        },
+    ],
+    "Sinh hoạt chung & Nhà cửa": [
+        {
+            "title": "Chia sẻ việc nhà công bằng",
+            "description": "Khi ở chung, việc nhà phải được chia đều. Không để một người phải gánh hết nấu cơm, dọn dẹp, giặt đồ. Có thể phân công cố định hoặc luân phiên.",
+            "created_by": "haanh",
+        },
+        {
+            "title": "Tôn trọng không gian sống của nhau",
+            "description": "Mỗi người có quyền có góc riêng trong nhà. Không tự ý bỏ đồ, sắp xếp lại đồ đạc cá nhân của đối phương mà không hỏi ý kiến.",
+            "created_by": "hongson",
+        },
+        {
+            "title": "Thống nhất giờ giấc sinh hoạt cơ bản",
+            "description": "Nếu ở chung, cần thống nhất giờ ngủ, giờ dậy, giờ ăn để không ảnh hưởng đến nhau. Người thức khuya phải giữ im lặng nếu người kia đã ngủ.",
+            "created_by": "haanh",
+        },
+        {
+            "title": "Bàn bạc trước khi mua đồ dùng chung",
+            "description": "Đồ dùng chung (nội thất, thiết bị điện tử, đồ bếp...) phải cùng chọn và cùng quyết định. Không tự mua rồi bắt đối phương chấp nhận.",
+            "created_by": "hongson",
+        },
+    ],
+    "Giải trí & Du lịch": [
+        {
+            "title": "Cùng nhau lên kế hoạch du lịch mỗi quý",
+            "description": "Mỗi 3 tháng cố gắng có ít nhất một chuyến đi chơi cùng nhau, dù chỉ là đi gần. Trải nghiệm mới giúp mối quan hệ luôn tươi mới và có thêm kỷ niệm đẹp.",
+            "created_by": "hongson",
+        },
+        {
+            "title": "Thử sở thích của đối phương",
+            "description": "Mỗi tháng thử tham gia một hoạt động mà đối phương thích (xem phim, chơi thể thao, nấu ăn, vẽ...). Không nhất thiết phải thích, nhưng thể hiện sự quan tâm.",
+            "created_by": "haanh",
+        },
+        {
+            "title": "Có hoạt động giải trí chung cố định",
+            "description": "Chọn một hoạt động cả hai cùng thích và duy trì đều đặn: xem phim mỗi tối thứ 6, nấu ăn cuối tuần, đạp xe sáng Chủ nhật... Đây là thời gian kết nối quan trọng.",
+            "created_by": "hongson",
+        },
+        {
+            "title": "Tôn trọng sở thích cá nhân dù không hiểu",
+            "description": "Nếu đối phương có sở thích bạn không hiểu hoặc không thích (game, anime, thể thao...), hãy tôn trọng thay vì chê bai. Mỗi người có quyền có niềm vui riêng.",
+            "created_by": "haanh",
         },
     ],
 }
